@@ -1,0 +1,165 @@
+{% extends "clinic/base.html" %}
+
+{% block content %}
+<div class="card shadow">
+    <div class="card-header bg-primary text-white d-flex justify-content-between">
+        <h2 class="mb-0">Client Records</h2>
+        <div>
+            <a href="{% url 'client_create' %}" class="btn btn-light me-2">
+                <i class="fas fa-plus"></i> Add Client
+            </a>
+             <a href="{% url 'export_clients' %}?date_from={{ date_from }}&date_to={{ date_to }}&search={{ search_query }}" 
+           class="btn btn-success me-2">
+            <i class="fas fa-file-csv"></i> CSV
+        </a>
+        <a href="{% url 'export_pdf' %}?date_from={{ date_from }}&date_to={{ date_to }}&search={{ search_query }}" 
+           class="btn btn-danger">
+            <i class="fas fa-file-pdf"></i> PDF
+        </a>
+        </div>
+    </div>
+    
+    <div class="card-body">
+        <!-- Payment Status Filter -->
+<!-- Payment Status Filter -->
+<!-- Payment Status Filter -->
+<div class="payment-filter mb-3">
+    <div class="btn-group" role="group">
+        <a href="?{% if search_query %}search={{ search_query }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}"
+           class="btn btn-sm btn-outline-secondary {% if not active_payment_filter %}active{% endif %}">
+            All Payments
+        </a>
+        <a href="?{% if search_query %}search={{ search_query }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}payment_status=FULL"
+           class="btn btn-sm btn-outline-success {% if active_payment_filter == 'FULL' %}active{% endif %}">
+            <i class="fas fa-check-circle"></i> Paid
+        </a>
+        <a href="?{% if search_query %}search={{ search_query }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}payment_status=PART"
+           class="btn btn-sm btn-outline-warning {% if active_payment_filter == 'PART' %}active{% endif %}">
+            <i class="fas fa-exclamation-circle"></i> Partial
+        </a>
+        <a href="?{% if search_query %}search={{ search_query }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}payment_status=NONE"
+           class="btn btn-sm btn-outline-danger {% if active_payment_filter == 'NONE' %}active{% endif %}">
+            <i class="fas fa-times-circle"></i> Unpaid
+        </a>
+    </div>
+</div>
+        <!-- Search and Filter Form -->
+        <form method="get" class="mb-4">
+            <div class="row">
+                <!-- Name Search -->
+                <div class="col-md-3">
+                    <label for="search">Search by Name:</label>
+                    <input type="text" id="search" name="search" 
+                           value="{{ search_query }}" class="form-control" 
+                           placeholder="Name or surname">
+                </div>
+                <!-- Date Filters -->
+                <div class="col-md-2">
+                    <label for="date_from">From:</label>
+                    <input type="date" id="date_from" name="date_from" 
+                           value="{{ date_from }}" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <label for="date_to">To:</label>
+                    <input type="date" id="date_to" name="date_to" 
+                           value="{{ date_to }}" class="form-control">
+                </div>
+                <!-- Action Buttons -->
+                <div class="col-md-2 align-self-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+                <div class="col-md-2 align-self-end">
+                    <a href="?" class="btn btn-secondary w-100">
+                        <i class="fas fa-sync"></i> Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+
+        <!-- Client List Table -->
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Paid</th>
+                        <th>Remaining</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in clients %}
+                    <tr>
+                        <td>{{ client.unique_code }}</td>
+                        <td>{{ client.first_name }} {{ client.last_name }}</td>
+                        <td>{{ client.phone }}</td>
+                        <td>{{ client.date|date:"Y-m-d" }}</td>
+                        <td>{{ client.total_price|floatformat:2 }}</td>
+                        <td>{{ client.amount_paid|floatformat:2 }}</td>
+                        <td>{{ client.amount_remaining|floatformat:2 }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if client.payment_status == 'FULL' %}bg-success
+                                {% elif client.payment_status == 'PART' %}bg-warning
+                                {% else %}bg-danger{% endif %}">
+                                {{ client.get_payment_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'client_update' client.pk %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center">No clients found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" 
+                       href="?page={{ page_obj.previous_page_number }}&date_from={{ date_from }}&date_to={{ date_to }}&search={{ search_query }}">
+                        Previous
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if num == page_obj.number %}active{% endif %}">
+                    <a class="page-link" 
+                       href="?page={{ num }}&date_from={{ date_from }}&date_to={{ date_to }}&search={{ search_query }}">
+                        {{ num }}
+                    </a>
+                </li>
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" 
+                       href="?page={{ page_obj.next_page_number }}&date_from={{ date_from }}&date_to={{ date_to }}&search={{ search_query }}">
+                        Next
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

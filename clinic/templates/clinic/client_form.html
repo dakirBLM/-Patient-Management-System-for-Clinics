@@ -1,0 +1,565 @@
+{% extends "clinic/base.html" %}
+
+{% block content %}
+    <div class="card shadow-lg animate__animated animate__fadeIn">
+        <div class="card-header bg-gradient-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">{% if object %}Edit{% else %}New{% endif %} Client Record</h2>
+                <a href="{% url 'client_list' %}" class="btn btn-light btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+        </div>
+        
+        <div class="card-body">
+            <form method="post" id="clientForm" class="needs-validation" novalidate>
+                {% csrf_token %}
+                
+                <!-- Personal Information Section -->
+                <div class="mb-4 animate__animated animate__fadeInUp">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0"><i class="fas fa-user-circle me-2"></i>Personal Information</h4>
+                        <button type="button" class="btn btn-sm btn-outline-primary section-toggle" data-target="personal-info">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div id="personal-info" class="section-content">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                                    <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+                                <div class="form-floating">
+                                    {{ form.first_name }}
+                                  
+                                    <div class="invalid-feedback">
+                                        Please provide a valid first name.
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                 <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+                                <div class="form-floating">
+                                    {{ form.last_name }}
+                                   
+                                    <div class="invalid-feedback">
+                                        Please provide a valid last name.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                 <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+                                <div class="form-floating">
+                                    {{ form.phone }}
+                                  
+                                    <div class="invalid-feedback">
+                                        Please provide a valid phone number.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="{{ form.age.id_for_label }}">{{ form.age.label }}</label>
+                                <div class="form-floating">
+                                    {{ form.age }}
+                                    
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                      <label for="{{ form.unique_code.id_for_label }}">{{ form.unique_code.label }}</label>
+                                <div class="form-floating">
+                                    {{ form.unique_code }}
+                              
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Requested Analyses Section -->
+                <div class="mb-4 animate__animated animate__fadeInUp">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0"><i class="fas fa-flask me-2"></i>Requested Analyses</h4>
+                        <button type="button" class="btn btn-sm btn-outline-primary section-toggle" data-target="analyses-info">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div id="analyses-info" class="section-content">
+                        <div class="alert alert-info animate__animated animate__fadeIn">
+                            <div class="input-group mb-2">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                <input type="text" id="analysisSearch" class="form-control" placeholder="Search analyses...">
+                                <button class="btn btn-outline-secondary" type="button" id="clearSearch">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted">Type to search analyses. Only selected analyses are visible by default.</small>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-3">
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="selectAllBtn">
+                                    <i class="fas fa-check-circle me-1"></i>Select All
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" id="deselectAllBtn">
+                                    <i class="fas fa-times-circle me-1"></i>Deselect All
+                                </button>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-info" id="showSelectedBtn">
+                                <i class="fas fa-filter me-1"></i>Show Selected Only
+                            </button>
+                        </div>
+                        
+                        <div class="row analysis-checkboxes" id="analysesContainer">
+                            {% for analysis in form.analyses %}
+                            <div class="col-md-4 mb-3 analysis-item animate__animated animate__fadeIn" 
+                                 data-name="{{ analysis.choice_label|lower }}"
+                                 {% if not analysis.data.selected %}style="display: none;"{% endif %}>
+                                <div class="card h-100 analysis-card {% if analysis.data.selected %}border-primary{% endif %}">
+                                    <div class="card-body p-2 d-flex align-items-center">
+                                        <div class="form-check flex-grow-1">
+                                            {{ analysis.tag }}
+                                            <label for="{{ analysis.id_for_label }}" class="form-check-label ms-2">
+                                                {{ analysis.choice_label }} 
+                                                <span class="badge bg-primary rounded-pill float-end">{{ analysis.instance.price }}</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.analyses.errors %}
+                            <div class="alert alert-danger">{{ form.analyses.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Payment Information Section -->
+                <div class="mb-4 animate__animated animate__fadeInUp">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0"><i class="fas fa-money-bill-wave me-2"></i>Payment Information</h4>
+                        <button type="button" class="btn btn-sm btn-outline-primary section-toggle" data-target="payment-info">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div id="payment-info" class="section-content">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <div class="input-group">
+                                        <span class="input-group-text">dzd</span>
+                                        {{ form.total_price }}
+                                        <label for="{{ form.total_price.id_for_label }}">{{ form.total_price.label }}</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <div class="input-group">
+                                        <span class="input-group-text">dzd</span>
+                                        {{ form.amount_paid }}
+                                        <label for="{{ form.amount_paid.id_for_label }}">{{ form.amount_paid.label }}</label>
+                                    </div>
+                                    {% if form.amount_paid.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.amount_paid.errors }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <div class="input-group">
+                                        <span class="input-group-text">dzd</span>
+                                        {{ form.amount_remaining }}
+                                        <label for="{{ form.amount_remaining.id_for_label }}">{{ form.amount_remaining.label }}</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-floating">
+                                    {{ form.payment_status }}
+                                   
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Additional Information Section -->
+                <div class="mb-4 animate__animated animate__fadeInUp">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0"><i class="fas fa-info-circle me-2"></i>Additional Information</h4>
+                        <button type="button" class="btn btn-sm btn-outline-primary section-toggle" data-target="additional-info">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div id="additional-info" class="section-content">
+                        <div class="form-floating mb-3">
+                            {{ form.description }}
+                            <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            {{ form.notes }}
+                            <label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+                        </div>
+                        <div class="form-floating">
+                            {{ form.date }}
+                           
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between mt-4 animate__animated animate__fadeInUp">
+                    <button type="reset" class="btn btn-outline-secondary">
+                        <i class="fas fa-undo me-1"></i> Reset
+                    </button>
+                    <button type="submit" class="btn btn-primary btn-lg px-4">
+                        <i class="fas fa-save me-1"></i> Save Client
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        /* Card styling */
+        .card {
+            border-radius: 15px;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Floating form elements */
+        .form-floating {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .form-floating > .form-control,
+        .form-floating > .form-select {
+            height: calc(3.5rem + 2px);
+            padding: 1rem 0.75rem;
+            border: 1px solid #ced4da;
+        }
+
+
+        .form-floating > .form-control:focus ~ label,
+        .form-floating > .form-control:not(:placeholder-shown) ~ label,
+        .form-floating > .form-select:focus ~ label,
+        .form-floating > .form-select:not([value=""]) ~ label {
+            transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+            color: #4e73df;
+            background-color: white;
+            padding: 0 0.5rem;
+        }
+
+        /* General form inputs */
+        .form-control,
+        .form-select {
+            border-radius: 10px;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #31a8e8;
+            box-shadow: 0 0 0 0.25rem rgba(78, 115, 223, 0.25);
+        }
+
+        /* Analysis card layout */
+        .analysis-card {
+            transition: all 0.3s ease;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 1px solid #dee2e6;
+            margin-bottom: 0.5rem;
+        }
+
+        .analysis-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-color: #4e73df;
+        }
+
+        .analysis-card.border-primary {
+            border: 2px solid #31a8e8;
+            background-color: rgba(30, 99, 184, 0.05);
+        }
+
+        .analysis-card .form-check {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            margin: 0;
+            padding: 0.75rem;
+        }
+
+        .analysis-card input[type="checkbox"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .analysis-card .form-check-label {
+            flex-grow: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0;
+        }
+
+        .analysis-card .badge {
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+
+        /* Section toggle styling */
+        .section-toggle {
+            transition: all 0.3s ease;
+        }
+
+        /* Payment input groups */
+        .input-group-text {
+            background-color: #f8f9fa;
+        }
+
+        /* Background gradient theme */
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #31a8e8 0%, #224abe 100%);
+            color: #fff;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .analysis-item {
+                width: 100%;
+            }
+            
+            .form-floating > .form-control,
+            .form-floating > .form-select {
+                height: calc(3rem + 2px);
+                padding: 0.75rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Collapsible sections
+        const sectionToggles = document.querySelectorAll('.section-toggle');
+        sectionToggles.forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                const section = document.getElementById(targetId);
+                const icon = this.querySelector('i');
+                
+                if (section.classList.contains('collapsed-section')) {
+                    section.classList.remove('collapsed-section');
+                    section.classList.add('expanded-section');
+                    icon.classList.remove('fa-chevron-down');
+                    icon.classList.add('fa-chevron-up');
+                } else {
+                    section.classList.remove('expanded-section');
+                    section.classList.add('collapsed-section');
+                    icon.classList.remove('fa-chevron-up');
+                    icon.classList.add('fa-chevron-down');
+                }
+            });
+        });
+
+        // Initialize all sections as expanded
+        document.querySelectorAll('.section-content').forEach(section => {
+            section.classList.add('expanded-section');
+        });
+
+        // Analysis selection functionality
+        const analysisSearch = document.getElementById('analysisSearch');
+        const clearSearch = document.getElementById('clearSearch');
+        const showSelectedBtn = document.getElementById('showSelectedBtn');
+        const selectAllBtn = document.getElementById('selectAllBtn');
+        const deselectAllBtn = document.getElementById('deselectAllBtn');
+        const analysisItems = document.querySelectorAll('.analysis-item');
+        const analysisCards = document.querySelectorAll('.analysis-card');
+        const checkboxes = document.querySelectorAll('input[name="analyses"]');
+        const amountPaidInput = document.querySelector('input[name="amount_paid"]');
+        const totalPriceInput = document.querySelector('input[name="total_price"]');
+        const amountRemainingInput = document.querySelector('input[name="amount_remaining"]');
+        const paymentStatusSelect = document.querySelector('select[name="payment_status"]');
+        
+        // Store analysis prices in a map
+        const analysisPrices = JSON.parse('{{ analyses_json|escapejs }}');
+        let showOnlySelected = false;
+
+        // Search functionality
+        analysisSearch.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            analysisItems.forEach(item => {
+                const checkbox = item.querySelector('input[type="checkbox"]');
+                const label = item.dataset.name || item.textContent.toLowerCase();
+                const shouldShow = label.includes(searchTerm) || (showOnlySelected && checkbox.checked);
+                item.style.display = shouldShow ? 'block' : 'none';
+                
+                // Add animation for appearing items
+                if (shouldShow && searchTerm) {
+                    item.classList.add('animate__fadeIn');
+                }
+            });
+        });
+
+        // Clear search
+        clearSearch.addEventListener('click', function() {
+            analysisSearch.value = '';
+            analysisSearch.dispatchEvent(new Event('input'));
+        });
+
+        // Toggle showing only selected analyses
+        showSelectedBtn.addEventListener('click', function() {
+            showOnlySelected = !showOnlySelected;
+            
+            if (showOnlySelected) {
+                analysisItems.forEach(item => {
+                    const checkbox = item.querySelector('input[type="checkbox"]');
+                    item.style.display = checkbox.checked ? 'block' : 'none';
+                });
+                this.innerHTML = '<i class="fas fa-eye me-1"></i>Show All';
+                this.classList.remove('btn-outline-info');
+                this.classList.add('btn-outline-primary');
+            } else {
+                analysisItems.forEach(item => {
+                    item.style.display = 'block';
+                });
+                this.innerHTML = '<i class="fas fa-filter me-1"></i>Show Selected Only';
+                this.classList.remove('btn-outline-primary');
+                this.classList.add('btn-outline-info');
+            }
+        });
+
+        // Select all analyses
+        selectAllBtn.addEventListener('click', function() {
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = true;
+                const item = checkbox.closest('.analysis-item');
+                item.style.display = 'block';
+                item.querySelector('.analysis-card').classList.add('border-primary');
+            });
+            calculateTotals();
+        });
+
+        // Deselect all analyses
+        deselectAllBtn.addEventListener('click', function() {
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+                if (showOnlySelected) {
+                    const item = checkbox.closest('.analysis-item');
+                    item.style.display = 'none';
+                }
+                item.querySelector('.analysis-card').classList.remove('border-primary');
+            });
+            calculateTotals();
+        });
+
+        // Card click selects the analysis
+        analysisCards.forEach(card => {
+            card.addEventListener('click', function(e) {
+                if (e.target.tagName !== 'INPUT') {
+                    const checkbox = this.querySelector('input[type="checkbox"]');
+                    checkbox.checked = !checkbox.checked;
+                    checkbox.dispatchEvent(new Event('change'));
+                }
+            });
+        });
+
+        // Checkbox change handler
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const card = this.closest('.analysis-card');
+                if (this.checked) {
+                    card.classList.add('border-primary');
+                    // Ensure selected items are visible
+                    const item = this.closest('.analysis-item');
+                    item.style.display = 'block';
+                    item.classList.add('animate__pulse');
+                    setTimeout(() => item.classList.remove('animate__pulse'), 1000);
+                } else {
+                    card.classList.remove('border-primary');
+                    if (showOnlySelected) {
+                        const item = this.closest('.analysis-item');
+                        item.style.display = 'none';
+                    }
+                }
+                calculateTotals();
+            });
+        });
+
+        // Calculate total price
+        function calculateTotals() {
+            let total = 0;
+            
+            checkboxes.forEach(checkbox => {
+                if (checkbox.checked && analysisPrices[checkbox.value]) {
+                    total += parseFloat(analysisPrices[checkbox.value]);
+                }
+            });
+            
+            if (totalPriceInput) {
+                totalPriceInput.value = total.toFixed(2);
+                updateRemainingAmount();
+            }
+        }
+        
+        // Update remaining amount
+        function updateRemainingAmount() {
+            const total = parseFloat(totalPriceInput.value) || 0;
+            const paid = parseFloat(amountPaidInput.value) || 0;
+            const remaining = total - paid;
+            
+            if (amountRemainingInput) {
+                amountRemainingInput.value = remaining.toFixed(2);
+            }
+            
+            // Update payment status automatically
+            if (paymentStatusSelect) {
+                if (remaining <= 0 && total > 0) {
+                    paymentStatusSelect.value = 'FULL';
+                } else if (paid > 0) {
+                    paymentStatusSelect.value = 'PART';
+                } else {
+                    paymentStatusSelect.value = 'NONE';
+                }
+            }
+        }
+        
+        // Event listeners for payment fields
+        if (amountPaidInput) {
+            amountPaidInput.addEventListener('input', updateRemainingAmount);
+        }
+        
+        // Form validation
+        const form = document.getElementById('clientForm');
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+
+        // Initial calculation
+        calculateTotals();
+    });
+    </script>
+{% endblock %}

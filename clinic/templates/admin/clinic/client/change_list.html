@@ -1,0 +1,76 @@
+{% extends "admin/change_list.html" %}
+
+
+{% block content_title %}
+    <h1>{{ cl.opts.verbose_name_plural|capfirst }} 
+        <span class="small">{% if current_period %}({{ current_period|title }}){% endif %}</span>
+    </h1>
+{% endblock %}
+
+{% block object-tools-items %}
+    {{ block.super }}
+    <li>
+        <div class="revenue-summary">
+            <strong>{{ revenue_label }}:</strong> 
+            <span class="revenue-amount">{{ revenue_total|floatformat:2 }} DA</span>
+        </div>
+    </li>
+{% endblock %}
+
+{% block search %}
+    {{ block.super }}
+    <div class="period-filters">
+        <div class="period-buttons">
+            {% for value, label in period_choices %}
+                <a href="?period={{ value }}" 
+                   class="button{% if current_period == value %} active{% endif %}">
+                    {{ label }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <style>
+        .period-filters {
+            margin: 10px 0 20px;
+        }
+        .period-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        .period-buttons .button {
+            padding: 5px 10px;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            color: #447e9b;
+            text-decoration: none;
+        }
+        .period-buttons .button.active {
+            background: #447e9b;
+            color: white;
+            border-color: #447e9b;
+        }
+        .period-buttons .button:hover {
+            background: #e1e1e1;
+        }
+        .revenue-summary {
+            padding: 8px 15px;
+            background: #79aec8;
+            color: white;
+            border-radius: 4px;
+            margin-left: 10px;
+        }
+        .revenue-amount {
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        .small {
+            font-size: 0.8em;
+            color: #666;
+        }
+    </style>
+{% endblock %}

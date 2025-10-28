@@ -1,0 +1,10 @@
+[
+  {
+    "model": "clinic.analysis",
+    "fields": {"name": "Acide urique", "price": 250}
+  },
+  {
+    "model": "clinic.analysis",
+    "fields": {"name": "TSH", "price": 750}
+  }
+]
